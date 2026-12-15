@@ -14,6 +14,8 @@ use std::sync::Arc;
 use tauri::AppHandle;
 use tower_http::cors::{Any, CorsLayer};
 
+use crate::notes;
+
 #[derive(Deserialize)]
 pub struct CreateNoteRequest {
     /// Markdown content for the new note
@@ -61,16 +63,9 @@ async fn create_note_handler(
     State(app): State<Arc<AppHandle>>,
     Json(req): Json<CreateNoteRequest>,
 ) -> Result<(StatusCode, Json<CreateNoteResponse>), CreateNoteError> {
-    // Call the existing new_note command
-    let note_id = tauri::command::invoke(app.as_ref(), "new_note", serde_json::json!({
-        "content": req.content
-    }))
-    .await
-    .map_err(|e| CreateNoteError::InternalError(e.to_string()))?;
-
-    // Parse the response as a string UUID
-    let id = serde_json::from_value::<String>(note_id)
-        .map_err(|e| CreateNoteError::InternalError(e.to_string()))?;
+    // Call the existing new_note function from notes module
+    let id = notes::new_note(app.as_ref(), &req.content)
+        .map_err(|e| CreateNoteError::InternalError(e))?;
 
     Ok((StatusCode::CREATED, Json(CreateNoteResponse { id })))
 }

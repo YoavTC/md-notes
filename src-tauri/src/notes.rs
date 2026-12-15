@@ -40,6 +40,47 @@ pub fn new_note(app: &AppHandle, content: &str) -> Result<String> {
     Ok(meta.id)
 }
 
+/// Create a new note with custom display behavior and color (used by API).
+/// If `display_mode` is "hidden", the note window is created but not shown.
+/// If `display_mode` starts with "monitor-", the note is shown on that monitor.
+pub fn new_note_with_display(app: &AppHandle, content: &str, display_mode: &str, color: &str) -> Result<String> {
+    let meta = with_store(app, |s| {
+        let m = s.create(content);
+        m.map(|nm| {
+            // Update color if provided
+            if !color.is_empty() && store::COLORS.contains(&color) {
+                let _ = s.update(&nm.id, |meta| {
+                    meta.color = color.to_string();
+                });
+            }
+            nm
+        })
+    }).map_err(err)?;
+    
+    if display_mode == "hidden" {
+        // Create the note but keep it hidden
+        let updated = with_store(app, |s| {
+            s.update(&meta.id, |m| {
+                m.hidden = true;
+                m.open = true;
+            })
+        }).ok_or("failed to update note")?;
+        windows::open_window(app, &updated, false).map_err(err)?;
+    } else if display_mode.starts_with("monitor-") {
+        // Show on specified monitor
+        windows::open_window(app, &meta, true).map_err(err)?;
+        if let Some(monitor_idx) = display_mode.strip_prefix("monitor-").and_then(|s| s.parse::<usize>().ok()) {
+            windows::move_to_monitor(app, &meta.id, monitor_idx).ok();
+        }
+    } else {
+        // Default behavior
+        windows::open_window(app, &meta, true).map_err(err)?;
+    }
+    
+    notes_changed(app);
+    Ok(meta.id)
+}
+
 /// Reopen a closed note, or bring an open one to the front.
 pub fn open_note(app: &AppHandle, id: &str) -> Result<()> {
     let meta = with_store(app, |s| {

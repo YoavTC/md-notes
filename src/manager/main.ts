@@ -176,6 +176,7 @@ function fillForm(s: Settings) {
   set("noteWidth", String(s.noteWidth));
   set("noteHeight", String(s.noteHeight));
   field<RadioNodeList>("noteColor").value = s.noteColor;
+  field<HTMLSelectElement>("apiNoteDisplay").value = s.apiNoteDisplay;
   updatePreview();
   updateFontSample();
 }
@@ -206,6 +207,7 @@ function readForm(): Settings {
     noteWidth: field<HTMLInputElement>("noteWidth").valueAsNumber || current.noteWidth,
     noteHeight: field<HTMLInputElement>("noteHeight").valueAsNumber || current.noteHeight,
     noteColor: (field<RadioNodeList>("noteColor").value as Color) || current.noteColor,
+    apiNoteDisplay: field<HTMLSelectElement>("apiNoteDisplay").value || current.apiNoteDisplay,
   };
 }
 
@@ -228,7 +230,8 @@ form.addEventListener("input", (e) => {
 });
 const onChangeOnly = new Set(["scale", "noteWidth", "noteHeight"]);
 form.addEventListener("change", (e) => {
-  if (onChangeOnly.has((e.target as HTMLInputElement).name)) save(0);
+  const name = (e.target as HTMLInputElement).name;
+  if (onChangeOnly.has(name) || name === "apiNoteDisplay") save(0);
 });
 form.addEventListener("submit", (e) => e.preventDefault());
 // Invalid fonts fall back to defaults on save; show that once the field is left.

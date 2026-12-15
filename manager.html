@@ -88,6 +88,21 @@
         </p>
       </fieldset>
 
+      <fieldset>
+        <legend>API notes (from Tailscale)</legend>
+        <label class="field">
+          <span>Display new notes as</span>
+          <select name="apiNoteDisplay">
+            <option value="hidden">Hidden</option>
+            <option value="monitor-0">Monitor 1</option>
+            <option value="monitor-1">Monitor 2</option>
+            <option value="monitor-2">Monitor 3</option>
+            <option value="monitor-3">Monitor 4</option>
+          </select>
+        </label>
+        <p class="help indent">Controls where notes created via the HTTP API will appear.</p>
+      </fieldset>
+
       <button type="button" id="reset">Reset to defaults</button>
     </form>
 

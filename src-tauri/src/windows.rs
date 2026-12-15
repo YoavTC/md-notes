@@ -235,11 +235,13 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
 /// Move a note window to a specific monitor (by index).
 /// Returns error if monitor doesn't exist or window not found.
 pub fn move_to_monitor(app: &AppHandle, note_id: &str, monitor_idx: usize) -> tauri::Result<()> {
-    let win = note_window(app, note_id).ok_or("note window not found")?;
+    use tauri::Manager;
+    
+    let win = note_window(app, note_id).ok_or_else(|| tauri::Error::Runtime("note window not found".into()))?;
     let monitors = win.available_monitors().unwrap_or_default();
     
     if monitor_idx >= monitors.len() {
-        return Err("monitor index out of range".to_string().into());
+        return Err(tauri::Error::Runtime("monitor index out of range".into()));
     }
     
     let monitor = &monitors[monitor_idx];

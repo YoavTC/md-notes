@@ -232,6 +232,40 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
     }
 }
 
+/// Move a note window to a specific monitor (by index).
+/// Returns error if monitor doesn't exist or window not found.
+pub fn move_to_monitor(app: &AppHandle, note_id: &str, monitor_idx: usize) -> tauri::Result<()> {
+    let win = note_window(app, note_id).ok_or("note window not found")?;
+    let monitors = win.available_monitors().unwrap_or_default();
+    
+    if monitor_idx >= monitors.len() {
+        return Err("monitor index out of range".to_string().into());
+    }
+    
+    let monitor = &monitors[monitor_idx];
+    let work_area = monitor.work_area();
+    let scale = win.scale_factor().unwrap_or(1.0);
+    
+    // Get current window size
+    let size = win.inner_size().map(|s| (s.width as i32, s.height as i32)).unwrap_or((300, 280));
+    
+    // Position in center of monitor
+    let x = work_area.position.x + (work_area.size.width as i32 - size.0) / 2;
+    let y = work_area.position.y + (work_area.size.height as i32 - size.1) / 3;
+    
+    win.set_position(PhysicalPosition::new(x, y))?;
+    
+    // Update store with new position
+    let state = app.state::<AppState>();
+    state.store.lock().unwrap().update(note_id, |m| {
+        m.x = Some(x);
+        m.y = Some(y);
+    });
+    
+    win.show()?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

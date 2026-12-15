@@ -96,6 +96,9 @@ pub struct Settings {
     /// Color of newly created notes, one of `COLORS`.
     #[serde(default = "default_color")]
     pub note_color: String,
+    /// Where API-created notes should appear: "hidden" or a monitor identifier like "monitor-0".
+    #[serde(default = "default_api_note_display")]
+    pub api_note_display: String,
 }
 
 fn yes() -> bool {
@@ -113,6 +116,9 @@ fn default_font() -> String {
 fn default_mono_font() -> String {
     "Cascadia Mono".into()
 }
+fn default_api_note_display() -> String {
+    "hidden".into()
+}
 
 impl Default for Settings {
     fn default() -> Self {
@@ -126,6 +132,7 @@ impl Default for Settings {
             note_width: DEFAULT_W,
             note_height: DEFAULT_H,
             note_color: default_color(),
+            api_note_display: default_api_note_display(),
         }
     }
 }

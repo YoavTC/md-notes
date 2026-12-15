@@ -28,6 +28,12 @@ pub struct CreateNoteResponse {
     pub id: String,
 }
 
+#[derive(Serialize)]
+pub struct MonitorInfo {
+    pub index: usize,
+    pub name: String,
+}
+
 /// Start the HTTP API server on the given port.
 /// Runs indefinitely in a spawned tokio task.
 pub async fn start_server(app: AppHandle, port: u16) {
@@ -40,6 +46,7 @@ pub async fn start_server(app: AppHandle, port: u16) {
 
     let app_router = Router::new()
         .route("/api/notes", post(create_note_handler))
+        .route("/api/monitors", axum::routing::get(get_monitors_handler))
         .layer(cors)
         .with_state(app_state);
 
@@ -63,11 +70,41 @@ async fn create_note_handler(
     State(app): State<Arc<AppHandle>>,
     Json(req): Json<CreateNoteRequest>,
 ) -> Result<(StatusCode, Json<CreateNoteResponse>), CreateNoteError> {
-    // Call the existing new_note function from notes module
-    let id = notes::new_note(app.as_ref(), &req.content)
+    // Get the API display setting from app settings
+    let display_mode = {
+        let state = app.state::<crate::AppState>();
+        state.store.lock().unwrap().settings().api_note_display.clone()
+    };
+    
+    // Create note with custom display behavior
+    let id = notes::new_note_with_display(app.as_ref(), &req.content, &display_mode)
         .map_err(|e| CreateNoteError::InternalError(e))?;
 
     Ok((StatusCode::CREATED, Json(CreateNoteResponse { id })))
+}
+
+/// GET /api/monitors - List available monitors for API note placement.
+async fn get_monitors_handler(
+    State(app): State<Arc<AppHandle>>,
+) -> Json<Vec<MonitorInfo>> {
+    // Get monitors from the manager window, or create a temporary one to query
+    let monitors = if let Some(manager) = app.get_webview_window("manager") {
+        manager
+            .available_monitors()
+            .unwrap_or_default()
+            .into_iter()
+            .enumerate()
+            .map(|(i, _)| MonitorInfo {
+                index: i,
+                name: format!("Monitor {}", i + 1),
+            })
+            .collect()
+    } else {
+        // If no window exists yet, return empty list
+        vec![]
+    };
+
+    Json(monitors)
 }
 
 /// Error response for note creation

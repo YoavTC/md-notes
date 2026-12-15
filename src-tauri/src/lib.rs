@@ -1,4 +1,5 @@
 mod commands;
+mod http_api;
 mod notes;
 mod shortcuts;
 mod store;
@@ -90,6 +91,13 @@ pub fn run() {
                 if let Err(e) = state.store.lock().unwrap().flush() {
                     eprintln!("index flush failed: {e}");
                 }
+            });
+
+            // Start HTTP API server for remote note creation via Tailscale
+            let http_handle = handle.clone();
+            std::thread::spawn(move || {
+                let rt = tokio::runtime::Runtime::new().expect("failed to create tokio runtime");
+                rt.block_on(http_api::start_server(http_handle, 3030));
             });
 
             set_autostart(&handle, Some(autostart));

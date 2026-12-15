@@ -73,7 +73,8 @@ async fn create_note_handler(
     // Get the API display and color settings from app settings
     let (display_mode, note_color) = {
         let state = app.state::<crate::AppState>();
-        let settings = state.store.lock().unwrap().settings();
+        let store = state.store.lock().unwrap();
+        let settings = store.settings();
         (settings.api_note_display.clone(), settings.api_note_color.clone())
     };
     

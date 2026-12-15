@@ -46,7 +46,7 @@ pub fn new_note(app: &AppHandle, content: &str) -> Result<String> {
 pub fn new_note_with_display(app: &AppHandle, content: &str, display_mode: &str, color: &str) -> Result<String> {
     let meta = with_store(app, |s| {
         let m = s.create(content);
-        m.map(|mut nm| {
+        m.map(|nm| {
             // Update color if provided
             if !color.is_empty() && store::COLORS.contains(&color) {
                 let _ = s.update(&nm.id, |meta| {

@@ -246,7 +246,6 @@ pub fn move_to_monitor(app: &AppHandle, note_id: &str, monitor_idx: usize) -> ta
     
     let monitor = &monitors[monitor_idx];
     let work_area = monitor.work_area();
-    let scale = win.scale_factor().unwrap_or(1.0);
     
     // Get current window size
     let size = win.inner_size().map(|s| (s.width as i32, s.height as i32)).unwrap_or((300, 280));

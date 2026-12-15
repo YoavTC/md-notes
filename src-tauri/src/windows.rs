@@ -237,11 +237,11 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
 pub fn move_to_monitor(app: &AppHandle, note_id: &str, monitor_idx: usize) -> tauri::Result<()> {
     use tauri::Manager;
     
-    let win = note_window(app, note_id).ok_or_else(|| tauri::Error::Runtime("note window not found".into()))?;
+    let win = note_window(app, note_id).ok_or_else(|| tauri::Error::Io(std::io::Error::new(std::io::ErrorKind::NotFound, "note window not found")))?;
     let monitors = win.available_monitors().unwrap_or_default();
     
     if monitor_idx >= monitors.len() {
-        return Err(tauri::Error::Runtime("monitor index out of range".into()));
+        return Err(tauri::Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidInput, "monitor index out of range")));
     }
     
     let monitor = &monitors[monitor_idx];

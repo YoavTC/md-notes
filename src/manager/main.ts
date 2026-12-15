@@ -160,6 +160,21 @@ for (const color of COLORS) {
   $("#note-colors").append(label);
 }
 
+// API note colors
+for (const color of COLORS) {
+  const label = document.createElement("label");
+  label.className = "color-choice";
+  label.dataset.color = color;
+  label.title = color[0].toUpperCase() + color.slice(1);
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = "apiNoteColor";
+  radio.value = color;
+  radio.setAttribute("aria-label", label.title);
+  label.append(radio);
+  $("#api-note-colors").append(label);
+}
+
 function fillForm(s: Settings) {
   current = s;
   const set = (name: string, value: string) => {
@@ -177,6 +192,7 @@ function fillForm(s: Settings) {
   set("noteHeight", String(s.noteHeight));
   field<RadioNodeList>("noteColor").value = s.noteColor;
   field<HTMLSelectElement>("apiNoteDisplay").value = s.apiNoteDisplay;
+  field<RadioNodeList>("apiNoteColor").value = s.apiNoteColor;
   updatePreview();
   updateFontSample();
 }
@@ -208,6 +224,7 @@ function readForm(): Settings {
     noteHeight: field<HTMLInputElement>("noteHeight").valueAsNumber || current.noteHeight,
     noteColor: (field<RadioNodeList>("noteColor").value as Color) || current.noteColor,
     apiNoteDisplay: field<HTMLSelectElement>("apiNoteDisplay").value || current.apiNoteDisplay,
+    apiNoteColor: (field<RadioNodeList>("apiNoteColor").value as Color) || current.apiNoteColor,
   };
 }
 
@@ -226,12 +243,12 @@ form.addEventListener("input", (e) => {
   if (name === "font" || name === "monoFont") updateFontSample();
   // Text fields wait for a pause in typing; the slider and size fields apply on
   // change, so a half-typed size isn't clamped and saved.
-  if (!onChangeOnly.has(name)) save(name === "animations" || name === "noteColor" ? 0 : 350);
+  if (!onChangeOnly.has(name)) save(name === "animations" || name === "noteColor" || name === "apiNoteColor" ? 0 : 350);
 });
 const onChangeOnly = new Set(["scale", "noteWidth", "noteHeight"]);
 form.addEventListener("change", (e) => {
   const name = (e.target as HTMLInputElement).name;
-  if (onChangeOnly.has(name) || name === "apiNoteDisplay") save(0);
+  if (onChangeOnly.has(name) || name === "apiNoteDisplay" || name === "apiNoteColor") save(0);
 });
 form.addEventListener("submit", (e) => e.preventDefault());
 // Invalid fonts fall back to defaults on save; show that once the field is left.

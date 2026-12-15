@@ -99,6 +99,9 @@ pub struct Settings {
     /// Where API-created notes should appear: "hidden" or a monitor identifier like "monitor-0".
     #[serde(default = "default_api_note_display")]
     pub api_note_display: String,
+    /// Color of API-created notes, one of `COLORS`.
+    #[serde(default = "default_color")]
+    pub api_note_color: String,
 }
 
 fn yes() -> bool {
@@ -133,6 +136,7 @@ impl Default for Settings {
             note_height: DEFAULT_H,
             note_color: default_color(),
             api_note_display: default_api_note_display(),
+            api_note_color: default_color(),
         }
     }
 }

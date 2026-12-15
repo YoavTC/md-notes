@@ -17,6 +17,8 @@ export interface Settings {
   noteColor: Color;
   /** Where API-created notes should appear: "hidden" or "monitor-N" */
   apiNoteDisplay: string;
+  /** Color of API-created notes */
+  apiNoteColor: Color;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   noteHeight: 280,
   noteColor: "white",
   apiNoteDisplay: "hidden",
+  apiNoteColor: "white",
 };
 
 const pad = (n: number, len = 2) => String(n).padStart(len, "0");

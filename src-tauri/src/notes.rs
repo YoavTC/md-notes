@@ -40,11 +40,22 @@ pub fn new_note(app: &AppHandle, content: &str) -> Result<String> {
     Ok(meta.id)
 }
 
-/// Create a new note with custom display behavior (used by API).
+/// Create a new note with custom display behavior and color (used by API).
 /// If `display_mode` is "hidden", the note window is created but not shown.
 /// If `display_mode` starts with "monitor-", the note is shown on that monitor.
-pub fn new_note_with_display(app: &AppHandle, content: &str, display_mode: &str) -> Result<String> {
-    let meta = with_store(app, |s| s.create(content)).map_err(err)?;
+pub fn new_note_with_display(app: &AppHandle, content: &str, display_mode: &str, color: &str) -> Result<String> {
+    let meta = with_store(app, |s| {
+        let m = s.create(content);
+        m.map(|mut nm| {
+            // Update color if provided
+            if !color.is_empty() && store::COLORS.contains(&color) {
+                let _ = s.update(&nm.id, |meta| {
+                    meta.color = color.to_string();
+                });
+            }
+            nm
+        })
+    }).map_err(err)?;
     
     if display_mode == "hidden" {
         // Create the note but keep it hidden

@@ -70,14 +70,15 @@ async fn create_note_handler(
     State(app): State<Arc<AppHandle>>,
     Json(req): Json<CreateNoteRequest>,
 ) -> Result<(StatusCode, Json<CreateNoteResponse>), CreateNoteError> {
-    // Get the API display setting from app settings
-    let display_mode = {
+    // Get the API display and color settings from app settings
+    let (display_mode, note_color) = {
         let state = app.state::<crate::AppState>();
-        state.store.lock().unwrap().settings().api_note_display.clone()
+        let settings = state.store.lock().unwrap().settings();
+        (settings.api_note_display.clone(), settings.api_note_color.clone())
     };
     
-    // Create note with custom display behavior
-    let id = notes::new_note_with_display(app.as_ref(), &req.content, &display_mode)
+    // Create note with custom display behavior and color
+    let id = notes::new_note_with_display(app.as_ref(), &req.content, &display_mode, &note_color)
         .map_err(|e| CreateNoteError::InternalError(e))?;
 
     Ok((StatusCode::CREATED, Json(CreateNoteResponse { id })))
